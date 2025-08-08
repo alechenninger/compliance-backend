@@ -53,6 +53,19 @@ module V2
       return valid_cert_auth? if identity_header.cert_based?
 
       permission = self.class.instance_variable_get(:@action_permissions)[action_name.to_sym]
+
+      # KESSEL: && is unnecessary with Kessel; the && is done for you in the graph.
+      # I *think* we want to replace this with a default workspace check
+      # for the action permission.
+      # This would mean you couldn't e.g. see any systems from compliance
+      # unless you had some access to the default workspace with compliance permissions.
+      # This probably works because we are considering all compliance resources
+      # to be in the default workspace.
+      # So for example to have access to any policies, you'd have to have access
+      # to the default workspace with compliance permissions.
+      # So something like: check(default_workspace, permission, user)
+      # Inventory read would be enforced by the graph, and inherited from default or root.
+
       user.authorized_to?(Rbac::INVENTORY_HOSTS_READ) && user.authorized_to?(permission)
     end
 

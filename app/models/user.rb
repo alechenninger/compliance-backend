@@ -12,6 +12,8 @@ class User < ApplicationRecord
   def authorized_to?(access_request)
     return true if rbac_disabled?
 
+    # KESSEL: this would probably be either removed or replaced with a check(default_workspace, operation, user)
+    # Assuming we have a few 
     rbac_permissions.any? do |access|
       Rbac.verify(access.permission, access_request)
     end
@@ -21,6 +23,8 @@ class User < ApplicationRecord
     # No need to fetch inventory groups if the RBAC feature is globally disabled or using CERT_AUTH
     return Rbac::ANY if rbac_disabled? || cert_authenticated?
 
+    # KESSEL: See notes on Rbac.load_inventory_groups
+    # This can be replaced with a call to list_objects(Workspace, view_systems, user)
     @inventory_groups ||= Rbac.load_inventory_groups(rbac_permissions)
   end
 

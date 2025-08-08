@@ -37,6 +37,12 @@ class Rbac
     end
 
     def load_inventory_groups(permissions)
+      # KESSEL: I think this is equivalent to list_objects(Workspace, view_systems, user)
+      # Note `verify` call is checking for inventory:hosts:read
+      # Just that this accepts the permissions already loaded as a parameter, whereas
+      # there is no equivalent with Kessel 
+      # (you would just ask the initial question directly, see callers)
+
       permissions.each_with_object([]) do |permission, ids|
         next unless verify(permission.permission, INVENTORY_HOSTS_READ)
         # Empty array on 'resource_definitions' symbolizes a global access to the permitted resource.
